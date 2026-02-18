@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markdown Editor</title>
+  <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      /* ===== BODY ===== */
+      body {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background-color: #1e1e2e;
+        color: #cdd6f4;
+        font-family: Arial, sans-serif;
+      }
+      /* ===== HEADER ===== */
+      .header {
+        padding: 12px 20px;
+        background-color: #181825;
+        border-bottom: 2px solid #313244;
+      }
+      .header h1 {
+        font-size: 18px;
+        color: #f5c2e7;
+      }
+      /* ===== TOOLBAR ===== */
+      .toolbar {
+        padding: 8px 16px;
+        background-color: #11111b;
+        border-bottom: 1px solid #313244;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .toolbar button {
+        padding: 6px 12px;
+        background-color: #313244;
+        color: #cdd6f4;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: background 0.3s;
+      }
+      .toolbar button:hover {
+        background-color: #45475a;
+      }
+      /* ===== MAIN LAYOUT ===== */
+      .main {
+        flex: 1;
+        display: flex;
+        overflow: hidden;
+      }
+      /* ===== PANELS ===== */
+      .panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .panel:first-child {
+        border-right: 1px solid #313244;
+      }
+      .panel-header {
+        padding: 8px 16px;
+        background-color: #11111b;
+        font-size: 13px;
+        font-weight: bold;
+        color: #a6adc8;
+        border-bottom: 1px solid #313244;
+      }
+      /* ===== TEXTAREA (Editor) ===== */
+      #editor {
+        flex: 1;
+        padding: 16px;
+        background-color: #1e1e2e;
+        color: #cdd6f4;
+        border: none;
+        outline: none;
+        resize: none;
+        font-size: 14px;
+        font-family: monospace;
+        line-height: 1.6;
+      }
+      /* ===== PREVIEW ===== */
+      #preview {
+        flex: 1;
+        padding: 16px;
+        overflow: auto;
+        background-color: #f5f5f5;
+        color: #333;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      /* ===== PREVIEW CONTENT STYLES ===== */
+      #preview h1 {
+        font-size: 2em;
+        border-bottom: 2px solid #f5c2e7;
+        padding-bottom: 8px;
+        margin-top: 16px;
+        margin-bottom: 8px;
+      }
+      #preview h2 {
+        font-size: 1.5em;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 6px;
+        margin-top: 14px;
+        margin-bottom: 6px;
+      }
+      #preview h3 {
+        font-size: 1.25em;
+        margin-top: 12px;
+        margin-bottom: 6px;
+      }
+      #preview p {
+        margin: 10px 0;
+      }
+      #preview a {
+        color: #1e90ff;
+        text-decoration: underline;
+      }
+      #preview code {
+        background: #e0e0e0;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 0.9em;
+      }
+      #preview pre {
+        background: #282a36;
+        color: #f8f8f2;
+        padding: 14px;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 10px 0;
+      }
+      #preview pre code {
+        background: none;
+        padding: 0;
+        color: inherit;
+      }
+      #preview blockquote {
+        border-left: 4px solid #f5c2e7;
+        padding-left: 12px;
+        margin: 10px 0;
+        color: #666;
+        font-style: italic;
+      }
+      #preview ul,
+      #preview ol {
+        padding-left: 24px;
+        margin: 10px 0;
+      }
+      #preview li {
+        margin: 4px 0;
+      }
+      #preview hr {
+        border: none;
+        border-top: 2px solid #ddd;
+        margin: 20px 0;
+      }
+  </style>
+  <!-- Marked.js library for converting markdown to HTML -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <h1>📝 Markdown Editor</h1>
+  </div>
+  <!-- Main Area -->
+  <div class="main">
+    <!-- Editor Side -->
+    <div class="panel">
+      <div class="panel-header">✏️ Editor</div>
+      <div class="toolbar">
+        <button onclick="insertMarkdown('**', '**')" title="Bold">B</button>
+        <button onclick="insertMarkdown('*', '*')" title="Italic">I</button>
+        <button onclick="insertMarkdown('`', '`')" title="Code">&lt;&gt;</button>
+        <button onclick="insertMarkdown('# ', '')" title="Heading 1">H1</button>
+        <button onclick="insertMarkdown('## ', '')" title="Heading 2">H2</button>
+        <button onclick="insertMarkdown('### ', '')" title="Heading 3">H3</button>
+        <button onclick="insertMarkdown('- ', '')" title="List">• List</button>
+        <button onclick="insertMarkdown('[', '](url)')" title="Link">🔗 Link</button>
+        <button onclick="insertMarkdown('> ', '')" title="Quote">❝ Quote</button>
+        <button onclick="insertMarkdown('```\n', '\n```')" title="Code Block">{ } Code</button>
+        <button onclick="clearEditor()" title="Clear">🗑️ Clear</button>
+        <button onclick="downloadMarkdown()" title="Download">💾 Save</button>
+      </div>
+      <textarea id="editor" placeholder="Type your markdown here...">
+# Hello World
+This is a **simple** markdown editor.
+## Features
+- Type on the left
+- See preview on the right
+### Try it out!
+Write some *italic*, **bold**, or `code` here.
+> This is a blockquote
+```
+console.log("Hello!");
+```
+      </textarea>
+    </div>
+    <!-- Preview Side -->
+    <div class="panel">
+      <div class="panel-header">👁️ Preview</div>
+      <div id="preview"></div>
+    </div>
+  </div>
+  <!-- JavaScript -->
+  <script>
+    // Get elements
+    var editor = document.getElementById("editor");
+    var preview = document.getElementById("preview");
+    // Function to update preview
+    function updatePreview() {
+      var markdownText = editor.value;
+      var htmlOutput = marked.parse(markdownText);
+      preview.innerHTML = htmlOutput;
+    }
+    // Listen for typing
+    editor.addEventListener("input", updatePreview);
+    // Show preview on page load
+    updatePreview();
+
+    // Insert markdown syntax
+    function insertMarkdown(before, after) {
+      var start = editor.selectionStart;
+      var end = editor.selectionEnd;
+      var selectedText = editor.value.substring(start, end);
+      var newText = before + selectedText + after;
+      
+      editor.value = editor.value.substring(0, start) + newText + editor.value.substring(end);
+      
+      var newCursorPos = selectedText ? start + newText.length : start + before.length;
+      editor.focus();
+      editor.setSelectionRange(newCursorPos, newCursorPos);
+      
+      updatePreview();
+    }
+
+    // Clear editor
+    function clearEditor() {
+      if (confirm('Clear all content?')) {
+        editor.value = '';
+        updatePreview();
+      }
+    }
+
+    // Download markdown
+    function downloadMarkdown() {
+      var text = editor.value;
+      var blob = new Blob([text], { type: 'text/markdown' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'document.md';
+      a.click();
+    }
+  </script>
+</body>
+</html>
